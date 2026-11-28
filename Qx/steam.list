@@ -1,0 +1,18 @@
+# NAME: Steam (Quantumult X / filter_remote 版)
+# 用途: Steam App / 商店 / 社区 / 登录 / API / 图片与内容 CDN
+# 说明: QX 远程分流文件自带策略名，这里先写 Steam；组名不同就在 QX 里改策略偏好/force-policy
+
+host-suffix, steampowered.com, Steam
+host-suffix, steamcommunity.com, Steam
+host-suffix, steamstatic.com, Steam
+host-suffix, steamcontent.com, Steam
+host-suffix, steamserver.net, Steam
+host-suffix, steamusercontent.com, Steam
+host-suffix, steamgames.com, Steam
+host-suffix, valvesoftware.com, Steam
+host-suffix, steam.tv, Steam
+host-suffix, steamcdn-a.akamaihd.net, Steam
+host-suffix, steamstore-a.akamaihd.net, Steam
+host-suffix, steamcommunity-a.akamaihd.net, Steam
+host-suffix, steamuserimages-a.akamaihd.net, Steam
+host-suffix, steamvideo-a.akamaihd.net, Steam
