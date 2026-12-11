@@ -14,6 +14,28 @@ host-suffix, byd3c3.com, Crypto
 host-suffix, bybit.biz, Crypto
 host-suffix, bybit.cloud, Crypto
 host-keyword, bybit, Crypto
+host, bybit-exchange.github.io, 交易所
+host, bybit.ada.support, 交易所
+host-suffix, byabcde.com, 交易所
+host-suffix, byapis.com, 交易所
+host-suffix, byapps.net, 交易所
+host-suffix, bybdc6.com, 交易所
+host-suffix, bybit-global.com, 交易所
+host-suffix, bybit.biz, 交易所
+host-suffix, bybit.cloud, 交易所
+host-suffix, bybit.com, 交易所
+host-suffix, bybit.eu, 交易所
+host-suffix, bybit.kz, 交易所
+host-suffix, bybit.org, 交易所
+host-suffix, bybitglobal.com, 交易所
+host-suffix, bycbe.com, 交易所
+host-suffix, bycsi.com, 交易所
+host-suffix, byd3c3.com, 交易所
+host-suffix, bymj.io, 交易所
+host-suffix, bytick.com, 交易所
+host-suffix, wsot2022.com, 交易所
+host-suffix, ffbbbdc6d3c353211fe2ba39c9f744cd.com, 交易所
+host-suffix, ffe390afd658c19dcbf707e0597b846d.de, 交易所
 
 # ================= 2. OKX / 欧易 (含 Web3 钱包与行情接口) =================
 host-suffix, okx.com, Crypto
@@ -25,6 +47,16 @@ host-suffix, okx-dns2.com, Crypto
 host-suffix, okcoin.com, Crypto
 host-suffix, okt.work, Crypto
 host-keyword, okx, Crypto
+host-suffix, okex.com, 交易所
+host-suffix, okx-dns.com, 交易所
+host-suffix, okx-dns1.com, 交易所
+host-suffix, okx-dns2.com, 交易所
+host-suffix, okx.ac, 交易所
+host-suffix, okx.cab, 交易所
+host-suffix, okx.com, 交易所
+host-suffix, xlayer.tech, 交易所
+host-suffix, okx.com.cdn.cloudflare.net, 交易所
+host-suffix, oklink.com, 
 
 # ================= 3. Binance / 币安 (含 Bnbstatic CDN 与行情加速) =================
 host-suffix, binance.com, Crypto
@@ -42,3 +74,53 @@ host-suffix, bnc-cdn.com, Crypto
 host-suffix, binancecnt.com, Crypto
 host-suffix, appsflayer.com, Crypto
 host-keyword, binance, Crypto
+# Binance - Quantumult X rule list
+# Source: MetaCubeX meta-rules-dat geosite binance.yaml (converted to QX format)
+# Policy: 交易所 (change to your QX policy group name if different)
+# Generated: 2026-12-12
+host, zftksc.cdn-settings.appsflyersdk.com, 交易所
+host, zftksc.launches.appsflyersdk.com, 交易所
+host-suffix, binance.cc, 交易所
+host-suffix, binance.charity, 交易所
+host-suffix, binance.cloud, 交易所
+host-suffix, binance.co, 交易所
+host-suffix, binance.com, 交易所
+host-suffix, binance.info, 交易所
+host-suffix, binance.me, 交易所
+host-suffix, binance.net, 交易所
+host-suffix, binance.org, 交易所
+host-suffix, binance.us, 交易所
+host-suffix, binance.vision, 交易所
+host-suffix, binancecnt.com, 交易所
+host-suffix, binancezh.be, 交易所
+host-suffix, binancezh.biz, 交易所
+host-suffix, binancezh.cc, 交易所
+host-suffix, binancezh.co, 交易所
+host-suffix, binancezh.com, 交易所
+host-suffix, binancezh.info, 交易所
+host-suffix, binancezh.ink, 交易所
+host-suffix, binancezh.kim, 交易所
+host-suffix, binancezh.link, 交易所
+host-suffix, binancezh.live, 交易所
+host-suffix, binancezh.mobi, 交易所
+host-suffix, binancezh.net, 交易所
+host-suffix, binancezh.pro, 交易所
+host-suffix, binancezh.sh, 交易所
+host-suffix, binancezh.top, 交易所
+host-suffix, binanceapi.com, 交易所
+host-suffix, binanceru.net, 交易所
+host-suffix, bmwweb.solutions, 交易所
+host-suffix, bnappweb.black, 交易所
+host-suffix, bnbstatic.com, 交易所
+host-suffix, bnbchain.org, 交易所
+host-suffix, bntrace.com, 交易所
+host-suffix, bsappapi.cc, 交易所
+host-suffix, bsappapi.com, 交易所
+host-suffix, bscdnweb.com, 交易所
+host-suffix, nftstatic.com, 交易所
+host-suffix, saasexch.cc, 交易所
+host-suffix, saasexch.co, 交易所
+host-suffix, saasexch.com, 交易所
+host-suffix, saasexch.info, 交易所
+host-suffix, saasexch.io, 交易所
+
