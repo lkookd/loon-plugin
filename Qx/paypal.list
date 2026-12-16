@@ -1,0 +1,15 @@
+# PayPal for Quantumult X
+host-suffix, paypal.com, PayPal
+host-suffix, paypalobjects.com, PayPal
+host-suffix, paypal.me, PayPal
+host-suffix, paypal.cn, PayPal
+host-suffix, paypal.com.cn, PayPal
+host-suffix, pypl.com, PayPal
+host-suffix, braintreegateway.com, PayPal
+host-suffix, braintreepayments.com, PayPal
+host-suffix, venmo.com, PayPal
+host-suffix, xoom.com, PayPal
+host-suffix, payflow.com, PayPal
+host-suffix, payflowlink.com, PayPal
+host-suffix, hyperwallet.com, PayPal
+host-suffix, honey.com, PayPal
