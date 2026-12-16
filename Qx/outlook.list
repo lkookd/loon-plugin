@@ -1,0 +1,17 @@
+# Microsoft Mail / Outlook for Quantumult X
+host-suffix, outlook.com, 微软邮箱
+host-suffix, outlook.live.com, 微软邮箱
+host-suffix, hotmail.com, 微软邮箱
+host-suffix, live.com, 微软邮箱
+host-suffix, microsoft.com, 微软邮箱
+host-suffix, microsoftonline.com, 微软邮箱
+host-suffix, office.com, 微软邮箱
+host-suffix, office365.com, 微软邮箱
+host-suffix, office.net, 微软邮箱
+host-suffix, msauth.net, 微软邮箱
+host-suffix, msftauth.net, 微软邮箱
+host-suffix, msn.com, 微软邮箱
+host-suffix, onedrive.com, 微软邮箱
+host-suffix, sharepoint.com, 微软邮箱
+host-suffix, skype.com, 微软邮箱
+host-suffix, teams.microsoft.com, 微软邮箱
