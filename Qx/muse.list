@@ -5,3 +5,23 @@ host-suffix,facebook.com,proxy
 host-suffix,muse.ai,proxy
 host-suffix,meta.ai,proxy
 host-suffix,metaaivm.com,proxy
+# Muse 主站及认证
+HOST-SUFFIX,muse.ai,PROXY
+HOST-SUFFIX,auth.muse.ai,PROXY
+HOST-SUFFIX,api.muse.ai,PROXY
+
+# Meta 登录认证
+HOST-SUFFIX,auth.meta.com,PROXY
+HOST-SUFFIX,accountscenter.meta.com,PROXY
+
+# Meta AI 服务
+HOST-SUFFIX,meta.ai,PROXY
+HOST-SUFFIX,metaaivm.com,PROXY
+HOST-SUFFIX,ai.meta.com,PROXY
+HOST-SUFFIX,metaaiusercontent.com,PROXY
+
+# Facebook / Instagram 登录及资源
+HOST-SUFFIX,facebook.com,PROXY
+HOST-SUFFIX,fbcdn.net,PROXY
+HOST-SUFFIX,cdninstagram.com,PROXY
+HOST-SUFFIX,instagram.com,PROXY
