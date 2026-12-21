@@ -72,30 +72,40 @@ function leafOf(policies, group) {
   return null;
 }
 
+let memoryDebug = "";
 async function fetchMemory() {
-  if (!MCP_TOKEN) return null;
-  try {
-    const req = new Request(MCP_URL);
-    req.method = "POST";
-    req.headers = {
-      "Authorization": `Bearer ${MCP_TOKEN}`,
-      "Content-Type": "application/json",
-      "Accept": "application/json, text/event-stream"
-    };
-    req.body = JSON.stringify({
-      jsonrpc: "2.0", id: 1, method: "tools/call",
-      params: { name: "get_overview", arguments: {} }
-    });
-    req.timeoutInterval = 5;
-    const res = await req.loadJSON();
-    const text = res && res.result && res.result.content && res.result.content[0]
-      ? res.result.content[0].text : null;
-    if (!text) return null;
-    const overview = JSON.parse(text);
-    return overview.memory || null;
-  } catch (e) {
-    return null;
+  if (!MCP_TOKEN) { memoryDebug = "未填token"; return null; }
+  const urls = [MCP_URL, "http://192.168.3.16:9979/mcp", "http://100.119.203.112:9979/mcp"];
+  for (const url of urls) {
+    try {
+      const req = new Request(url);
+      req.method = "POST";
+      req.headers = {
+        "Authorization": `Bearer ${MCP_TOKEN}`,
+        "Content-Type": "application/json",
+        "Accept": "application/json, text/event-stream"
+      };
+      req.body = JSON.stringify({
+        jsonrpc: "2.0", id: 1, method: "tools/call",
+        params: { name: "get_overview", arguments: {} }
+      });
+      req.timeoutInterval = 4;
+      const raw = await req.loadString();
+      const jsonText = raw.includes("data:")
+        ? raw.split("\n").filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trim()).join("")
+        : raw;
+      const res = JSON.parse(jsonText);
+      const text = res && res.result && res.result.content && res.result.content[0]
+        ? res.result.content[0].text : null;
+      if (!text) { memoryDebug = "MCP无数据"; continue; }
+      const overview = JSON.parse(text);
+      if (overview.memory) { memoryDebug = ""; return overview.memory; }
+      memoryDebug = "MCP无内存字段";
+    } catch (e) {
+      memoryDebug = "MCP连接失败";
+    }
   }
+  return null;
 }
 
 async function fetchStatus() {
@@ -157,6 +167,8 @@ function statsLine(data) {
   let line = `↑ ${fmtBytes(t.tx)}   ↓ ${fmtBytes(t.rx)}`;
   if (typeof data.memory_bytes === "number") {
     line += `   内存 ${(data.memory_bytes / 1048576).toFixed(1)}MB`;
+  } else if (memoryDebug) {
+    line += `   内存·${memoryDebug}`;
   }
   return line;
 }
