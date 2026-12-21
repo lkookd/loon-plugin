@@ -110,6 +110,23 @@ const GROUP_COLORS = {
   "人工智能": "#64d2ff", "YouTube": "#ff453a", "兜底策略": "#98989f", "苹果服务": "#f2f2f7"
 };
 
+function fmtBytes(n) {
+  if (typeof n !== "number" || !isFinite(n)) return "—";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  let i = 0;
+  while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+  return `${n >= 100 ? n.toFixed(0) : n.toFixed(1)}${units[i]}`;
+}
+
+function statsLine(data) {
+  const t = data.traffic || {};
+  let line = `↑ ${fmtBytes(t.tx)}   ↓ ${fmtBytes(t.rx)}`;
+  if (typeof data.memory_bytes === "number") {
+    line += `   内存 ${(data.memory_bytes / 1048576).toFixed(1)}MB`;
+  }
+  return line;
+}
+
 function shortName(name) {
   if (!name) return "—";
   return name.replace(/\|.*$/, "").trim();
@@ -216,15 +233,15 @@ function buildWidget(status) {
       selText.minimumScaleFactor = 0.7;
       w.addSpacer(4);
     }
-    if (status.stale) {
-      const foot = w.addText("离线缓存");
-      foot.font = Font.systemFont(10);
-      foot.textColor = new Color("#ff9f0a");
-    }
+    const foot = w.addText(status.stale ? "离线缓存" : statsLine(data));
+    foot.font = Font.systemFont(10);
+    foot.textColor = status.stale ? new Color("#ff9f0a") : dim;
+    foot.lineLimit = 1;
+    foot.minimumScaleFactor = 0.7;
     return w;
   }
 
-  const limit = family === "large" || family === "extraLarge" ? 8 : 5;
+  const limit = family === "large" || family === "extraLarge" ? 8 : 4;
   const groups = GROUPS.slice(0, limit);
 
   w.addSpacer(6);
@@ -271,17 +288,21 @@ function buildWidget(status) {
     }
   });
 
-  if (status.stale) {
-    w.addSpacer(6);
-    const foot = w.addText("离线缓存");
-    foot.font = Font.systemFont(10);
-    foot.textColor = new Color("#ff9f0a");
-  } else if (family === "large" || family === "extraLarge") {
-    w.addSpacer();
-    const foot = w.addText(`QX ${data.version || ""} · ${new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })} 更新`);
-    foot.font = Font.systemFont(10);
-    foot.textColor = dim;
-  }
+  w.addSpacer(family === "large" || family === "extraLarge" ? 10 : 6);
+  const footRow = w.addStack();
+  footRow.centerAlignContent();
+  const stats = footRow.addText(statsLine(data));
+  stats.font = Font.semiboldSystemFont(11);
+  stats.textColor = dim;
+  stats.lineLimit = 1;
+  footRow.addSpacer();
+  const foot = footRow.addText(
+    status.stale
+      ? "离线缓存"
+      : `${new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })} 更新`
+  );
+  foot.font = Font.systemFont(10);
+  foot.textColor = status.stale ? new Color("#ff9f0a") : dim;
 
   return w;
 }
