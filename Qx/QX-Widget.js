@@ -124,7 +124,7 @@ function buildWidget(status) {
   grad.startPoint = new Point(0, 0);
   grad.endPoint = new Point(1, 1);
   w.backgroundGradient = grad;
-  w.setPadding(12, 16, 12, 16);
+  w.setPadding(10, 16, 10, 16);
   w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
 
   const data = status.data;
@@ -180,14 +180,14 @@ function buildWidget(status) {
     return w;
   }
 
-  const limit = family === "small" ? 3 : family === "large" || family === "extraLarge" ? 8 : 6;
+  const limit = family === "small" ? 3 : family === "large" || family === "extraLarge" ? 8 : 5;
   const groups = GROUPS.slice(0, limit);
 
-  w.addSpacer(10);
+  w.addSpacer(6);
   groups.forEach((group, i) => {
     const row = w.addStack();
     row.centerAlignContent();
-    row.setPadding(5, 8, 5, 8);
+    row.setPadding(family === "medium" ? 2 : 5, 8, family === "medium" ? 2 : 5, 8);
     row.cornerRadius = 8;
     if (CANDIDATES[group] && typeof row.setAction === "function") {
       row.setAction(`切换 ${group}`, { id: `cycle:${group}` });
@@ -199,6 +199,7 @@ function buildWidget(status) {
     const nameBox = row.addStack();
     nameBox.size = new Size(66, 0);
     const name = nameBox.addText(group);
+    nameBox.addSpacer();
     name.font = Font.semiboldSystemFont(12);
     name.textColor = dim;
     name.lineLimit = 1;
@@ -218,11 +219,11 @@ function buildWidget(status) {
       hint.textColor = accent;
     }
     if (i < groups.length - 1) {
-      w.addSpacer(2);
+      w.addSpacer(1);
       const line = w.addStack();
       line.backgroundColor = new Color("#ffffff", 0.06);
       line.size = new Size(0, 1);
-      w.addSpacer(2);
+      w.addSpacer(1);
     }
   });
 
