@@ -140,7 +140,8 @@ function buildWidget(status) {
   dot.font = Font.systemFont(9);
   dot.textColor = data && !status.stale ? new Color("#30d158") : new Color("#ff9f0a");
   head.addSpacer(6);
-  const title = head.addText("Quantumult X");
+  const title = head.addText(family === "small" ? "QX" : "Quantumult X");
+  title.lineLimit = 1;
   title.font = Font.boldSystemFont(15);
   title.textColor = white;
   head.addSpacer();
@@ -180,7 +181,50 @@ function buildWidget(status) {
     return w;
   }
 
-  const limit = family === "small" ? 3 : family === "large" || family === "extraLarge" ? 8 : 5;
+  if (family === "small") {
+    w.addSpacer(8);
+    for (const group of GROUPS.slice(0, 3)) {
+      const block = w.addStack();
+      block.layoutVertically();
+      block.setPadding(4, 8, 4, 8);
+      block.cornerRadius = 8;
+      if (CANDIDATES[group] && typeof block.setAction === "function") {
+        block.setAction(`切换 ${group}`, { id: `cycle:${group}` });
+      }
+      const nameRow = block.addStack();
+      const gd = nameRow.addText("●");
+      gd.font = Font.systemFont(7);
+      gd.textColor = new Color(GROUP_COLORS[group] || "#98989f");
+      nameRow.addSpacer(5);
+      const name = nameRow.addText(group);
+      name.font = Font.semiboldSystemFont(10);
+      name.textColor = dim;
+      name.lineLimit = 1;
+      if (CANDIDATES[group]) {
+        nameRow.addSpacer();
+        const hint = nameRow.addText("⇄");
+        hint.font = Font.systemFont(10);
+        hint.textColor = accent;
+      }
+      const sel = selectedOf(data.policies, group);
+      const leaf = leafOf(data.policies, group);
+      const display = leaf && leaf !== sel ? `${sel} · ${shortName(leaf)}` : shortName(sel);
+      const selText = block.addText(display);
+      selText.font = Font.semiboldSystemFont(12);
+      selText.textColor = white;
+      selText.lineLimit = 1;
+      selText.minimumScaleFactor = 0.7;
+      w.addSpacer(4);
+    }
+    if (status.stale) {
+      const foot = w.addText("离线缓存");
+      foot.font = Font.systemFont(10);
+      foot.textColor = new Color("#ff9f0a");
+    }
+    return w;
+  }
+
+  const limit = family === "large" || family === "extraLarge" ? 8 : 5;
   const groups = GROUPS.slice(0, limit);
 
   w.addSpacer(6);
