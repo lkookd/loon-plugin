@@ -1,0 +1,5 @@
+# Quantumult X Scriptable 小组件桥接（远程重写）
+# 添加位置：QX -> 重写 -> 引用，添加本文件链接并开启重写总开关
+# 作用：拦截 http://qx.lan/api，供 Scriptable 小组件读写 QX 运行模式与策略组状态
+
+^http:\/\/qx\.lan\/api url script-analyze-echo-response https://raw.githubusercontent.com/lkookd/loon-plugin/refs/heads/main/Qx/qx-widget-bridge.js
