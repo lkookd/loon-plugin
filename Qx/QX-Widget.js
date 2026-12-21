@@ -122,7 +122,7 @@ function buildWidget(status) {
   title.font = Font.boldSystemFont(14);
   title.textColor = C.text;
   head.addSpacer();
-  if (family !== "small") {
+  if (family !== "small" && typeof head.addButton === "function") {
     for (const m of MODES) {
       const label = mode === m.id ? `●${m.label}` : m.label;
       head.addButton(label, { id: `mode:${m.id}` });
