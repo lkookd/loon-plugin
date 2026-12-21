@@ -105,105 +105,137 @@ async function fetchStatus() {
   }
 }
 
+const GROUP_COLORS = {
+  "MUSE": "#bf5af2", "ISP": "#30d158", "谷歌服务": "#0a84ff", "交易所": "#ffd60a",
+  "人工智能": "#64d2ff", "YouTube": "#ff453a", "兜底策略": "#98989f", "苹果服务": "#f2f2f7"
+};
+
+function shortName(name) {
+  if (!name) return "—";
+  return name.replace(/\|.*$/, "").trim();
+}
+
 function buildWidget(status) {
   const family = config.widgetFamily || "medium";
   const w = new ListWidget();
-  w.backgroundColor = C.bg;
-  w.setPadding(12, 14, 12, 14);
+  const grad = new LinearGradient();
+  grad.colors = [new Color("#14161f"), new Color("#1d2333")];
+  grad.locations = [0, 1];
+  grad.startPoint = new Point(0, 0);
+  grad.endPoint = new Point(1, 1);
+  w.backgroundGradient = grad;
+  w.setPadding(12, 16, 12, 16);
   w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
 
   const data = status.data;
   const mode = data ? data.running_mode : null;
+  const white = new Color("#ffffff");
+  const dim = new Color("#9aa3b2");
+  const accent = new Color("#0a84ff");
 
-  // 顶部：标题 + 模式按钮
+  // 顶部：标题 + 模式分段按钮
   const head = w.addStack();
   head.centerAlignContent();
+  const dot = head.addText("●");
+  dot.font = Font.systemFont(9);
+  dot.textColor = data && !status.stale ? new Color("#30d158") : new Color("#ff9f0a");
+  head.addSpacer(6);
   const title = head.addText("Quantumult X");
-  title.font = Font.boldSystemFont(14);
-  title.textColor = C.text;
+  title.font = Font.boldSystemFont(15);
+  title.textColor = white;
   head.addSpacer();
-  if (family !== "small" && typeof head.addButton === "function") {
+  if (family !== "small") {
+    const seg = head.addStack();
+    seg.backgroundColor = new Color("#ffffff", 0.08);
+    seg.cornerRadius = 9;
+    seg.setPadding(3, 3, 3, 3);
+    seg.spacing = 2;
     for (const m of MODES) {
-      const label = mode === m.id ? `●${m.label}` : m.label;
-      head.addButton(label, { id: `mode:${m.id}` });
-      head.addSpacer(6);
+      const btn = seg.addStack();
+      btn.cornerRadius = 7;
+      btn.setPadding(4, 10, 4, 10);
+      if (mode === m.id) btn.backgroundColor = accent;
+      if (typeof btn.setAction === "function") btn.setAction(m.label, { id: `mode:${m.id}` });
+      const t = btn.addText(m.label);
+      t.font = Font.semiboldSystemFont(12);
+      t.textColor = mode === m.id ? white : dim;
     }
-    if (typeof head.addRefreshButton === "function") head.addRefreshButton("↻");
   } else {
     const modeLabel = (MODES.find((m) => m.id === mode) || {}).label || "—";
     const t = head.addText(modeLabel);
     t.font = Font.semiboldSystemFont(12);
-    t.textColor = C.accent;
+    t.textColor = accent;
   }
 
-  w.addSpacer(8);
-
   if (!data) {
+    w.addSpacer(10);
     const t1 = w.addText("连不上 QX");
     t1.font = Font.semiboldSystemFont(14);
-    t1.textColor = C.warn;
+    t1.textColor = new Color("#ff9f0a");
     w.addSpacer(4);
     const t2 = w.addText("确认 QX VPN 已开启、重写总开关已开、qx-widget 远程重写已添加");
     t2.font = Font.systemFont(11);
-    t2.textColor = C.sub;
+    t2.textColor = dim;
     t2.lineLimit = 3;
     return w;
   }
 
-  const limit = family === "small" ? 2 : family === "large" || family === "extraLarge" ? 8 : 6;
+  const limit = family === "small" ? 3 : family === "large" || family === "extraLarge" ? 8 : 6;
   const groups = GROUPS.slice(0, limit);
-  const cols = family === "small" ? 1 : 2;
 
-  for (let i = 0; i < groups.length; i += cols) {
+  w.addSpacer(10);
+  groups.forEach((group, i) => {
     const row = w.addStack();
-    row.spacing = 8;
-    for (let j = 0; j < cols && i + j < groups.length; j++) {
-      const group = groups[i + j];
-      const cell = row.addStack();
-      cell.layoutVertically();
-      cell.backgroundColor = C.cell;
-      cell.cornerRadius = 10;
-      cell.setPadding(7, 10, 7, 10);
-      if (CANDIDATES[group] && typeof cell.setAction === "function") {
-        cell.setAction(`切换 ${group}`, { id: `cycle:${group}` });
-      }
-      const nameRow = cell.addStack();
-      const name = nameRow.addText(group);
-      name.font = Font.semiboldSystemFont(11);
-      name.textColor = C.sub;
-      name.lineLimit = 1;
-      if (CANDIDATES[group]) {
-        nameRow.addSpacer();
-        const hint = nameRow.addText("⇄");
-        hint.font = Font.systemFont(10);
-        hint.textColor = C.accent;
-      }
-      cell.addSpacer(2);
-      const sel = selectedOf(data.policies, group) || "—";
-      const leaf = leafOf(data.policies, group);
-      const selText = cell.addText(leaf && leaf !== sel ? `${sel} → ${leaf}` : sel);
-      selText.font = Font.semiboldSystemFont(12);
-      selText.textColor = C.text;
-      selText.lineLimit = 1;
-      selText.minimumScaleFactor = 0.7;
+    row.centerAlignContent();
+    row.setPadding(5, 8, 5, 8);
+    row.cornerRadius = 8;
+    if (CANDIDATES[group] && typeof row.setAction === "function") {
+      row.setAction(`切换 ${group}`, { id: `cycle:${group}` });
     }
-    if (i + cols < groups.length) w.addSpacer(8);
-  }
+    const gd = row.addText("●");
+    gd.font = Font.systemFont(7);
+    gd.textColor = new Color(GROUP_COLORS[group] || "#98989f");
+    row.addSpacer(7);
+    const nameBox = row.addStack();
+    nameBox.size = new Size(66, 0);
+    const name = nameBox.addText(group);
+    name.font = Font.semiboldSystemFont(12);
+    name.textColor = dim;
+    name.lineLimit = 1;
+    row.addSpacer();
+    const sel = selectedOf(data.policies, group);
+    const leaf = leafOf(data.policies, group);
+    const display = leaf && leaf !== sel ? `${sel} · ${shortName(leaf)}` : shortName(sel);
+    const selText = row.addText(display);
+    selText.font = Font.semiboldSystemFont(12);
+    selText.textColor = white;
+    selText.lineLimit = 1;
+    selText.minimumScaleFactor = 0.75;
+    if (CANDIDATES[group]) {
+      row.addSpacer(6);
+      const hint = row.addText("⇄");
+      hint.font = Font.systemFont(11);
+      hint.textColor = accent;
+    }
+    if (i < groups.length - 1) {
+      w.addSpacer(2);
+      const line = w.addStack();
+      line.backgroundColor = new Color("#ffffff", 0.06);
+      line.size = new Size(0, 1);
+      w.addSpacer(2);
+    }
+  });
 
-  if (family === "large" || family === "extraLarge") {
-    w.addSpacer();
-    const foot = w.addText(
-      status.stale
-        ? `离线缓存 · ${new Date(status.at).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })}`
-        : `QX ${data.version || ""} · ${new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })} 更新`
-    );
-    foot.font = Font.systemFont(10);
-    foot.textColor = status.stale ? C.warn : C.sub;
-  } else if (status.stale) {
+  if (status.stale) {
     w.addSpacer(6);
     const foot = w.addText("离线缓存");
     foot.font = Font.systemFont(10);
-    foot.textColor = C.warn;
+    foot.textColor = new Color("#ff9f0a");
+  } else if (family === "large" || family === "extraLarge") {
+    w.addSpacer();
+    const foot = w.addText(`QX ${data.version || ""} · ${new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })} 更新`);
+    foot.font = Font.systemFont(10);
+    foot.textColor = dim;
   }
 
   return w;
