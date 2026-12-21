@@ -7,7 +7,9 @@
 const API = "http://qx.lan/api";
 // QX 内存走 QX 自带 MCP（脚本 API 拿不到内存）：把 QX 设置里 MCP 的 Bearer token 填到引号里，
 // 只填在手机 Scriptable 的本地副本，不要提交到仓库。留空则不显示内存。
-const MCP_TOKEN = "";
+const MCP_TOKEN_INPUT = "";
+if (MCP_TOKEN_INPUT) Keychain.set("qx-mcp-token", MCP_TOKEN_INPUT);
+const MCP_TOKEN = MCP_TOKEN_INPUT || (Keychain.contains("qx-mcp-token") ? Keychain.get("qx-mcp-token") : "");
 const MCP_URL = "http://127.0.0.1:9979/mcp";
 const GROUPS = ["MUSE", "ISP", "谷歌服务", "交易所", "人工智能", "YouTube", "兜底策略", "苹果服务"];
 const CANDIDATES = {
