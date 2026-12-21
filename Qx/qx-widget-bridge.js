@@ -66,6 +66,28 @@ function sendMsg(act, content) {
     }
   }
 
+  // 出口 IP（走兜底策略），10 分钟缓存，避免每次刷新都发请求
+  let exitIp = null, exitGeo = null;
+  try {
+    const cached = JSON.parse($prefs.valueForKey("qx-widget-exit-ip") || "null");
+    if (cached && Date.now() - cached.at < 10 * 60 * 1000) {
+      exitIp = cached.ip;
+      exitGeo = cached.geo;
+    } else {
+      const resp = await Promise.race([
+        $task.fetch({ url: "http://ip-api.com/json?fields=query,country,city", opts: { policy: "兜底策略" } }),
+        new Promise((resolve) => setTimeout(() => resolve(null), 3000))
+      ]);
+      if (resp && resp.body) {
+        const obj = JSON.parse(resp.body);
+        exitIp = obj.query || null;
+        exitGeo = [obj.country, obj.city].filter(Boolean).join(" ") || null;
+        if (exitIp) $prefs.setValueForKey(JSON.stringify({ at: Date.now(), ip: exitIp, geo: exitGeo }), "qx-widget-exit-ip");
+      }
+      if (!exitIp && cached) { exitIp = cached.ip; exitGeo = cached.geo; }
+    }
+  } catch (e) {}
+
   $done({
     status: "HTTP/1.1 200 OK",
     headers: { "Content-Type": "application/json; charset=utf-8" },
@@ -75,6 +97,8 @@ function sendMsg(act, content) {
       policies: stateRet || {},
       traffic: { tx, rx, tx_rate: txRate, rx_rate: rxRate },
       memory_bytes: memory,
+      exit_ip: exitIp,
+      exit_geo: exitGeo,
       version: envInfo && envInfo.version ? String(envInfo.version) : ""
     })
   });

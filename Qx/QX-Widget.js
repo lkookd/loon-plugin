@@ -281,10 +281,9 @@ function buildWidget(status) {
       selText.minimumScaleFactor = 0.7;
       w.addSpacer(4);
     }
-    const foot = w.addText(status.stale ? "离线缓存" : statsLine(data));
+    const foot = w.addText(status.stale ? "离线缓存" : statsLine(data) + (data.exit_ip ? `\n出口 ${data.exit_ip}` : ""));
     foot.font = Font.systemFont(10);
     foot.textColor = status.stale ? new Color("#ff9f0a") : dim;
-    foot.lineLimit = 1;
     foot.minimumScaleFactor = 0.7;
     return w;
   }
@@ -347,8 +346,11 @@ function buildWidget(status) {
   const foot = footRow.addText(
     status.stale
       ? "离线缓存"
-      : `${new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })} 更新`
+      : data.exit_ip
+        ? `出口 ${data.exit_ip}`
+        : `${new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })} 更新`
   );
+  foot.lineLimit = 1;
   foot.font = Font.systemFont(10);
   foot.textColor = status.stale ? new Color("#ff9f0a") : dim;
 
