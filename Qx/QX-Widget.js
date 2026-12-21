@@ -5,6 +5,10 @@
 // 想改显示的组：改 GROUPS；想改可切换的候选：改 CANDIDATES（候选名必须和 QX 策略组里的成员名完全一致）。
 
 const API = "http://qx.lan/api";
+// QX 内存走 QX 自带 MCP（脚本 API 拿不到内存）：把 QX 设置里 MCP 的 Bearer token 填到引号里，
+// 只填在手机 Scriptable 的本地副本，不要提交到仓库。留空则不显示内存。
+const MCP_TOKEN = "";
+const MCP_URL = "http://127.0.0.1:9979/mcp";
 const GROUPS = ["MUSE", "ISP", "谷歌服务", "交易所", "人工智能", "YouTube", "兜底策略", "苹果服务"];
 const CANDIDATES = {
   "谷歌服务": ["ISP", "vps-us", "proxy"],
@@ -68,6 +72,32 @@ function leafOf(policies, group) {
   return null;
 }
 
+async function fetchMemory() {
+  if (!MCP_TOKEN) return null;
+  try {
+    const req = new Request(MCP_URL);
+    req.method = "POST";
+    req.headers = {
+      "Authorization": `Bearer ${MCP_TOKEN}`,
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream"
+    };
+    req.body = JSON.stringify({
+      jsonrpc: "2.0", id: 1, method: "tools/call",
+      params: { name: "get_overview", arguments: {} }
+    });
+    req.timeoutInterval = 5;
+    const res = await req.loadJSON();
+    const text = res && res.result && res.result.content && res.result.content[0]
+      ? res.result.content[0].text : null;
+    if (!text) return null;
+    const overview = JSON.parse(text);
+    return overview.memory || null;
+  } catch (e) {
+    return null;
+  }
+}
+
 async function fetchStatus() {
   // 处理小组件交互动作（点模式按钮 / 点策略组格子）
   const actionId = args.widgetAction && args.widgetAction.id;
@@ -96,6 +126,10 @@ async function fetchStatus() {
   try {
     const data = await callApi({ action: "status" });
     if (!data || !data.ok) throw new Error("bad response");
+    if (typeof data.memory_bytes !== "number") {
+      const mem = await fetchMemory();
+      if (mem && typeof mem.footprint_bytes === "number") data.memory_bytes = mem.footprint_bytes;
+    }
     saveCache(data);
     return { data, stale: false };
   } catch (e) {
