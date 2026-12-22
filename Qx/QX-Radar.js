@@ -162,7 +162,7 @@ function card(parent) {
   s.layoutVertically();
   s.backgroundColor = C.card;
   s.cornerRadius = 12;
-  s.setPadding(6, 10, 6, 10);
+  s.setPadding(5, 8, 5, 8);
   return s;
 }
 
@@ -222,7 +222,7 @@ async function buildWidget() {
   grad.colors = [C.bg1, C.bg2];
   grad.locations = [0, 1];
   w.backgroundGradient = grad;
-  w.setPadding(8, 12, 8, 12);
+  w.setPadding(12, 14, 12, 14);
   w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
 
   // 头部
@@ -244,7 +244,7 @@ async function buildWidget() {
     txt(head, "↻", 14, C.dim);
   }
 
-  w.addSpacer(6);
+  w.addSpacer(5);
 
   // 统计条
   const strip = card(w);
@@ -264,7 +264,7 @@ async function buildWidget() {
     txt(col, value, 13, C.text, true);
   });
 
-  w.addSpacer(6);
+  w.addSpacer(5);
 
   // 出口 + 策略组 + 延迟
   const mid = w.addStack();
@@ -277,26 +277,24 @@ async function buildWidget() {
   exitLeft.layoutVertically();
   txt(exitLeft, "出口 · IP检测", 10, C.blue, true);
   exitLeft.addSpacer(3);
-  txt(exitLeft, exit ? exit.location : "查询失败", 15, C.text, true);
+  txt(exitLeft, exit ? exit.location : "查询失败", 13, C.text, true);
   exitLeft.addSpacer(2);
-  txt(exitLeft, exit ? exit.ip : "—", 11, C.dim);
+  txt(exitLeft, exit ? exit.ip : "—", 10, C.dim);
   txt(exitLeft, exit
     ? `${exit.residential === null ? "属性未知" : exit.residential ? "家庭宽带" : "非家庭宽带"}${exit.asn ? " · " + exit.asn.split(" ")[0] : ""}`
     : "点 ↻ 重试", 9, C.dim);
   if (exit && exit.fraud !== null) {
     const purity = 100 - exit.fraud;
     const purityColor = purity >= 85 ? C.green : purity >= 60 ? C.orange : C.red;
-    exitRow.addSpacer(8);
+    exitRow.addSpacer(6);
     const exitRight = exitRow.addStack();
     exitRight.layoutVertically();
     exitRight.centerAlignContent();
-    for (const ch of ["纯", "净", "度"]) {
-      txt(exitRight, ch, 10, purityColor, true);
-    }
-    txt(exitRight, String(purity), 13, purityColor, true);
+    txt(exitRight, String(purity), 20, purityColor, true);
+    txt(exitRight, "纯净度", 8, C.dim);
   }
 
-  mid.addSpacer(8);
+  mid.addSpacer(6);
 
   const groupCard = card(mid);
   txt(groupCard, "策略组", 10, C.orange, true);
@@ -314,7 +312,7 @@ async function buildWidget() {
     txt(groupCard, "—", 11, C.dim);
   }
 
-  mid.addSpacer(8);
+  mid.addSpacer(6);
 
   const latCard = card(mid);
   txt(latCard, `延迟 · ${via || "—"}`, 10, C.purple, true);
@@ -322,13 +320,13 @@ async function buildWidget() {
   txt(latCard, latency === null ? "— ms" : `${latency} ms`, 15,
     latency === null ? C.dim : latency < 150 ? C.green : latency < 300 ? C.orange : C.red, true);
   latCard.addSpacer(2);
-  txt(latCard, leaf || "—", 11, C.dim);
+  txt(latCard, leaf ? leaf.replace(/^US-/, "").replace(/-IPPure\d+$/, "") : "—", 11, C.dim);
   txt(latCard, "test_latency 实测", 9, C.dim);
 
-  mid.addSpacer(8);
+  mid.addSpacer(6);
 
   const tsCard = card(mid);
-  txt(tsCard, "回环 · Tailscale", 10, C.green, true);
+  txt(tsCard, "回环", 10, C.green, true);
   tsCard.addSpacer(3);
   let nas = null, onlineCount = 0, hasRoute = false;
   try {
@@ -351,7 +349,7 @@ async function buildWidget() {
     txt(tsCard, "检查 Tailscale", 9, C.dim);
   }
 
-  w.addSpacer(6);
+  w.addSpacer(5);
 
   // 解锁概览
   const unlockCard = card(w);
@@ -364,7 +362,7 @@ async function buildWidget() {
     const svcs = SERVICES.filter((s) => s.group === key);
     const okCount = svcs.filter((s) => unlock[s.name]).length;
     txt(row, label, 10, C.text, true);
-    row.addSpacer(6);
+    row.addSpacer(5);
     txt(row, `${okCount}/${svcs.length}`, 10, okCount === svcs.length ? C.green : C.orange, true);
     row.addSpacer();
     svcs.forEach((svc, i) => {
