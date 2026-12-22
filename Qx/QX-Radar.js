@@ -7,6 +7,7 @@
 const SCRIPT_NAME = "QX-Radar";
 const MCP_URLS = ["http://127.0.0.1:9979/mcp", "http://192.168.3.16:9979/mcp", "http://100.119.203.112:9979/mcp"];
 const UNLOCK_CACHE_KEY = "qx-radar-unlock-v1";
+const EXIT_CACHE_KEY = "qx-radar-exit-v1";
 const UNLOCK_TTL = 20 * 60 * 1000;
 
 const C = {
@@ -82,7 +83,12 @@ function fmtBytes(n) {
 }
 
 async function loadExit() {
-  const info = await fetchJSON("https://my.ippure.com/v1/info");
+  let info;
+  try {
+    info = await fetchJSON("https://my.ippure.com/v1/info");
+  } catch (e) {
+    info = await fetchJSON("https://my.ippure.com/v1/info");
+  }
   let location = "", asn = "";
   try {
     const geo = await fetchJSON(
@@ -95,13 +101,22 @@ async function loadExit() {
     }
   } catch (e) {}
   if (!location) location = [info.country, info.region].filter(Boolean).join(" ");
-  return {
+  const data = {
     ip: info.ip || "—",
     location: location || "—",
     asn,
     fraud: typeof info.fraudScore === "number" ? info.fraudScore : null,
     residential: typeof info.isResidential === "boolean" ? info.isResidential : null,
   };
+  try { Keychain.set(EXIT_CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+  return data;
+}
+
+function cachedExit() {
+  try {
+    if (Keychain.contains(EXIT_CACHE_KEY)) return JSON.parse(Keychain.get(EXIT_CACHE_KEY));
+  } catch (e) {}
+  return null;
 }
 
 async function checkService(svc) {
@@ -152,13 +167,14 @@ function card(parent) {
 }
 
 async function buildWidget() {
-  const [overview, traffic, conns, policies, exit, unlock] = await Promise.all([
+  const [overview, traffic, conns, policies, exit, unlock, ts] = await Promise.all([
     mcpCall("get_overview"),
     mcpCall("get_traffic", { limit: 200 }),
     mcpCall("list_active_connections", { limit: 200 }),
     mcpCall("list_policies", { limit: 200 }),
-    loadExit().catch(() => null),
+    loadExit().catch(() => cachedExit()),
     loadUnlock().catch(() => ({})),
+    mcpCall("tailscale_status", { limit: 50 }),
   ]);
 
   // IP检测 当前落点节点 -> 测延迟
@@ -308,6 +324,32 @@ async function buildWidget() {
   latCard.addSpacer(2);
   txt(latCard, leaf || "—", 11, C.dim);
   txt(latCard, "test_latency 实测", 9, C.dim);
+
+  mid.addSpacer(8);
+
+  const tsCard = card(mid);
+  txt(tsCard, "回环 · Tailscale", 10, C.green, true);
+  tsCard.addSpacer(3);
+  let nas = null, onlineCount = 0, hasRoute = false;
+  try {
+    for (const peer of ts.peers || []) {
+      if (peer.online) onlineCount++;
+      if ((peer.routes || []).includes("10.7.0.1/32")) { nas = peer; hasRoute = true; }
+    }
+  } catch (e) {}
+  if (nas) {
+    const connText = nas.connection === "direct" ? "NAS 直连"
+      : nas.connection === "peer_relay" ? "NAS Peer Relay" : "NAS DERP";
+    txt(tsCard, connText, 13, nas.connection === "direct" ? C.green : C.orange, true);
+    tsCard.addSpacer(2);
+    txt(tsCard, typeof nas.latency === "number" ? `${nas.latency.toFixed(1)} ms` : "— ms", 11, C.dim);
+    txt(tsCard, `10.7.0.1 ${hasRoute ? "✓" : "✗"} · 在线 ${onlineCount}`, 9, C.dim);
+  } else {
+    txt(tsCard, "未连接", 13, C.red, true);
+    tsCard.addSpacer(2);
+    txt(tsCard, "—", 11, C.dim);
+    txt(tsCard, "检查 Tailscale", 9, C.dim);
+  }
 
   w.addSpacer(6);
 
