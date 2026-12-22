@@ -214,10 +214,6 @@ async function buildWidget() {
   head.layoutHorizontally();
   head.centerAlignContent();
   txt(head, "QX 网络雷达", 14, C.text, true);
-  head.addSpacer(6);
-  const now = new Date();
-  const pad = (n) => String(n).padStart(2, "0");
-  txt(head, `${pad(now.getHours())}:${pad(now.getMinutes())}`, 11, C.purple);
   head.addSpacer();
   const pill = head.addStack();
   pill.backgroundColor = C.blue;
@@ -259,21 +255,30 @@ async function buildWidget() {
   mid.layoutHorizontally();
 
   const exitCard = card(mid);
-  const exitHead = exitCard.addStack();
-  exitHead.layoutHorizontally();
-  txt(exitHead, "出口 · IP检测", 10, C.blue, true);
-  exitHead.addSpacer();
-  if (exit && exit.fraud !== null) {
-    const purity = 100 - exit.fraud;
-    txt(exitHead, `纯净度 ${purity}`, 12, purity >= 85 ? C.green : purity >= 60 ? C.orange : C.red, true);
-  }
-  exitCard.addSpacer(3);
-  txt(exitCard, exit ? exit.location : "查询失败", 15, C.text, true);
-  exitCard.addSpacer(2);
-  txt(exitCard, exit ? exit.ip : "—", 11, C.dim);
-  txt(exitCard, exit
+  const exitRow = exitCard.addStack();
+  exitRow.layoutHorizontally();
+  const exitLeft = exitRow.addStack();
+  exitLeft.layoutVertically();
+  txt(exitLeft, "出口 · IP检测", 10, C.blue, true);
+  exitLeft.addSpacer(3);
+  txt(exitLeft, exit ? exit.location : "查询失败", 15, C.text, true);
+  exitLeft.addSpacer(2);
+  txt(exitLeft, exit ? exit.ip : "—", 11, C.dim);
+  txt(exitLeft, exit
     ? `${exit.residential === null ? "属性未知" : exit.residential ? "家庭宽带" : "非家庭宽带"}${exit.asn ? " · " + exit.asn.split(" ")[0] : ""}`
     : "点 ↻ 重试", 9, C.dim);
+  if (exit && exit.fraud !== null) {
+    const purity = 100 - exit.fraud;
+    const purityColor = purity >= 85 ? C.green : purity >= 60 ? C.orange : C.red;
+    exitRow.addSpacer(8);
+    const exitRight = exitRow.addStack();
+    exitRight.layoutVertically();
+    exitRight.centerAlignContent();
+    for (const ch of ["纯", "净", "度"]) {
+      txt(exitRight, ch, 10, purityColor, true);
+    }
+    txt(exitRight, String(purity), 13, purityColor, true);
+  }
 
   mid.addSpacer(8);
 
