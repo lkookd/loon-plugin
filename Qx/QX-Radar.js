@@ -147,7 +147,7 @@ function card(parent) {
   s.layoutVertically();
   s.backgroundColor = C.card;
   s.cornerRadius = 12;
-  s.setPadding(8, 10, 8, 10);
+  s.setPadding(6, 10, 6, 10);
   return s;
 }
 
@@ -156,18 +156,26 @@ async function buildWidget() {
     mcpCall("get_overview"),
     mcpCall("get_traffic", { limit: 200 }),
     mcpCall("list_active_connections", { limit: 200 }),
-    mcpCall("list_policies", { contains: "IP检测", limit: 10 }),
+    mcpCall("list_policies", { limit: 200 }),
     loadExit().catch(() => null),
     loadUnlock().catch(() => ({})),
   ]);
 
   // IP检测 当前落点节点 -> 测延迟
   let leaf = null, via = "";
+  const groupRows = [];
   try {
-    const p = (policies.policies || [])[0];
-    if (p && p.route && p.route.length > 1) {
-      leaf = p.route[p.route.length - 1];
-      via = p.route[1];
+    const all = policies.policies || [];
+    const ipCheck = all.find((x) => x.name === "IP检测");
+    if (ipCheck && ipCheck.route && ipCheck.route.length > 1) {
+      leaf = ipCheck.route[ipCheck.route.length - 1];
+      via = ipCheck.route[1];
+    }
+    for (const gname of ["谷歌服务", "交易所", "人工智能", "兜底策略"]) {
+      const g = all.find((x) => x.name === gname);
+      if (g && g.route && g.route.length > 1) {
+        groupRows.push([gname, g.route[1].replace(/\|高速.*$/, "")]);
+      }
     }
   } catch (e) {}
   let latency = null;
@@ -198,7 +206,7 @@ async function buildWidget() {
   grad.colors = [C.bg1, C.bg2];
   grad.locations = [0, 1];
   w.backgroundGradient = grad;
-  w.setPadding(10, 12, 10, 12);
+  w.setPadding(8, 12, 8, 12);
   w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
 
   // 头部
@@ -224,7 +232,7 @@ async function buildWidget() {
     txt(head, "↻", 14, C.dim);
   }
 
-  w.addSpacer(8);
+  w.addSpacer(6);
 
   // 统计条
   const strip = card(w);
@@ -244,9 +252,9 @@ async function buildWidget() {
     txt(col, value, 13, C.text, true);
   });
 
-  w.addSpacer(8);
+  w.addSpacer(6);
 
-  // 出口 + 延迟
+  // 出口 + 策略组 + 延迟
   const mid = w.addStack();
   mid.layoutHorizontally();
 
@@ -269,6 +277,24 @@ async function buildWidget() {
 
   mid.addSpacer(8);
 
+  const groupCard = card(mid);
+  txt(groupCard, "策略组", 10, C.orange, true);
+  groupCard.addSpacer(3);
+  if (groupRows.length) {
+    groupRows.forEach(([gname, sel], i) => {
+      if (i > 0) groupCard.addSpacer(2);
+      const r = groupCard.addStack();
+      r.layoutHorizontally();
+      txt(r, gname, 9, C.dim);
+      r.addSpacer(4);
+      txt(r, sel, 9, C.text, true);
+    });
+  } else {
+    txt(groupCard, "—", 11, C.dim);
+  }
+
+  mid.addSpacer(8);
+
   const latCard = card(mid);
   txt(latCard, `延迟 · ${via || "—"}`, 10, C.purple, true);
   latCard.addSpacer(3);
@@ -278,7 +304,7 @@ async function buildWidget() {
   txt(latCard, leaf || "—", 11, C.dim);
   txt(latCard, "test_latency 实测", 9, C.dim);
 
-  w.addSpacer(8);
+  w.addSpacer(6);
 
   // 解锁概览
   const unlockCard = card(w);
