@@ -8,6 +8,7 @@ const SCRIPT_NAME = "QX-Radar";
 const MCP_URLS = ["http://127.0.0.1:9979/mcp", "http://192.168.3.16:9979/mcp", "http://100.119.203.112:9979/mcp"];
 const UNLOCK_CACHE_KEY = "qx-radar-unlock-v1";
 const EXIT_CACHE_KEY = "qx-radar-exit-v1";
+const EXIT_TTL = 10 * 60 * 1000; // 出口 10 分钟内不重复查 IPPure，避免触发限流
 const UNLOCK_TTL = 20 * 60 * 1000;
 
 const C = {
@@ -83,12 +84,9 @@ function fmtBytes(n) {
 }
 
 async function loadExit() {
-  let info;
-  try {
-    info = await fetchJSON("https://my.ippure.com/v1/info");
-  } catch (e) {
-    info = await fetchJSON("https://my.ippure.com/v1/info");
-  }
+  const cached = cachedExit();
+  if (cached && Date.now() - cached.at < EXIT_TTL) return cached.data;
+  const info = await fetchJSON("https://my.ippure.com/v1/info");
   let location = "", asn = "";
   try {
     const geo = await fetchJSON(
@@ -108,7 +106,7 @@ async function loadExit() {
     fraud: typeof info.fraudScore === "number" ? info.fraudScore : null,
     residential: typeof info.isResidential === "boolean" ? info.isResidential : null,
   };
-  try { Keychain.set(EXIT_CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+  try { Keychain.set(EXIT_CACHE_KEY, JSON.stringify({ at: Date.now(), data })); } catch (e) {}
   return data;
 }
 
@@ -172,7 +170,7 @@ async function buildWidget() {
     mcpCall("get_traffic", { limit: 200 }),
     mcpCall("list_active_connections", { limit: 200 }),
     mcpCall("list_policies", { limit: 200 }),
-    loadExit().catch(() => cachedExit()),
+    loadExit().catch(() => { const c = cachedExit(); return c ? c.data : null; }),
     loadUnlock().catch(() => ({})),
     mcpCall("tailscale_status", { limit: 50 }),
   ]);
