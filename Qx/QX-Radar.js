@@ -273,6 +273,7 @@ async function buildWidget() {
   const exitCard = card(mid);
   const exitRow = exitCard.addStack();
   exitRow.layoutHorizontally();
+  exitRow.centerAlignContent();
   const exitLeft = exitRow.addStack();
   exitLeft.layoutVertically();
   txt(exitLeft, "出口 · IP检测", 10, C.blue, true);
@@ -290,8 +291,10 @@ async function buildWidget() {
     const exitRight = exitRow.addStack();
     exitRight.layoutVertically();
     exitRight.centerAlignContent();
+    exitRight.addSpacer();
     txt(exitRight, String(purity), 20, purityColor, true);
     txt(exitRight, "纯净度", 8, C.dim);
+    exitRight.addSpacer();
   }
 
   mid.addSpacer(6);
