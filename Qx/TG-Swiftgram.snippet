@@ -1,0 +1,6 @@
+#!name=TG链接跳转Swiftgram
+#!desc=t.me / telegram.me / telegram.dog 链接重定向到 sg://，用 Swiftgram 打开
+
+hostname = t.me, telegram.me, telegram.dog
+
+^https?://(t\.me|telegram\.me|telegram\.dog)(:\d+)?/ url script-request-header https://raw.githubusercontent.com/lkookd/loon-plugin/main/Qx/qx-scripts/TG-Swiftgram.js
