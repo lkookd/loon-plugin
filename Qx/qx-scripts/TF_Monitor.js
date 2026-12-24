@@ -13,6 +13,7 @@ const APPS = [
 ];
 
 const TIMEOUT = 15000;
+const SCRIPT_START = Date.now(); // 耗时定位：区分请求慢 vs 引擎被系统挂起
 const PREFIX = "TF_MULTI_PRO_";
 
 // 从任务 URL 参数读取模式
@@ -46,6 +47,7 @@ function notify(app, title, state) {
 }
 
 function check(app) {
+  const fetchStart = Date.now();
   return $task.fetch({
     url: app.url + "?_=" + Date.now(),
     method: "GET",
@@ -57,6 +59,12 @@ function check(app) {
       "Cache-Control": "no-cache"
     }
   }).then(resp => {
+    const fetchMs = Date.now() - fetchStart;
+    const totalMs = Date.now() - SCRIPT_START;
+    console.log(app.name + " 耗时：请求 " + fetchMs + "ms，脚本累计 " + totalMs + "ms");
+    if (totalMs > 10000) {
+      console.log(app.name + " ⚠️ 本次运行超过 10 秒：请求占 " + fetchMs + "ms，其余 " + (totalMs - fetchMs) + "ms 为引擎调度/挂起");
+    }
 
     if (resp.statusCode !== 200) {
       console.log(app.name + " HTTP异常：" + resp.statusCode);
@@ -126,7 +134,9 @@ function check(app) {
     $prefs.setValueForKey(state, key);
 
   }).catch(error => {
-    console.log(app.name + " 请求失败：" + error);
+    const fetchMs = Date.now() - fetchStart;
+    const totalMs = Date.now() - SCRIPT_START;
+    console.log(app.name + " 请求失败：" + error + "（请求耗时 " + fetchMs + "ms，脚本累计 " + totalMs + "ms）");
 
     if (MODE === "manual") {
       notify(app, "网络检测失败", "unknown");
@@ -138,7 +148,7 @@ let index = 0;
 
 function next() {
   if (index >= APPS.length) {
-    console.log("所有 TestFlight 链接检测完成");
+    console.log("所有 TestFlight 链接检测完成，总耗时 " + (Date.now() - SCRIPT_START) + "ms");
     $done();
     return;
   }
